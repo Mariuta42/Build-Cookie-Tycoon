@@ -1,6 +1,6 @@
 # Maria's Cookie Shop Tycoon
 
-A cosy little 30-day cookie shop game. Start with £100, plan each day's batch, set your price, and decide how much to spend on advertising. See your sales, expenses, daily profit, reputation, and cash grow as the neighbourhood discovers your bakery.
+A cosy little 30-day cookie shop game. Start with £100, choose from four cookie varieties with different ingredient costs and suggested prices, plan each day's batch, and decide how much to spend on advertising. See your sales, expenses, daily profit, reputation, and cash grow as the neighbourhood discovers your bakery.
 
 ## Play locally
 
@@ -8,7 +8,8 @@ Open `index.html` in a modern browser. There is no build step, server, installat
 
 ## How it works
 
-- Each cookie costs £0.35 in ingredients, paid before you open for the day.
+- Choose chocolate chip, oat & raisin, double chocolate, or sugar sprinkle cookies. Each variety has its own ingredient cost and suggested price; you can adjust the selling price each day.
+- Ingredient costs are paid for every cookie you bake, whether it sells or not.
 - Choose a selling price from £0.50 to £5.00 and one of four advertising budgets.
 - Demand changes with the day's neighbourhood outlook, price, reputation, and advertising.
 - Unsold cookies are wasted at closing time.

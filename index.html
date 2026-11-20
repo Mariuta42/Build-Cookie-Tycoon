@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="varieties.css">
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -72,7 +73,19 @@
 
           <form id="plan-form" novalidate>
             <div class="decision-field">
-              <div class="field-head"><label for="bake-amount">How many to bake?</label><span class="field-hint">£0.35 ingredient cost each</span></div>
+              <div class="field-head"><span class="field-label">Choose today's cookie</span><span class="field-hint">Different treats, different margins</span></div>
+              <div class="cookie-varieties" role="group" aria-label="Choose a cookie variety">
+                <button class="variety-option selected" type="button" data-variety="classic"><span class="variety-emoji">🍪</span><span class="variety-name">Choc chip</span><span class="variety-cost">£0.35 cost</span><span class="variety-price">Sell from £1.50</span></button>
+                <button class="variety-option" type="button" data-variety="oatmeal"><span class="variety-emoji">🌾</span><span class="variety-name">Oat &amp; raisin</span><span class="variety-cost">£0.28 cost</span><span class="variety-price">Sell from £1.25</span></button>
+                <button class="variety-option" type="button" data-variety="double"><span class="variety-emoji">🍫</span><span class="variety-name">Double choc</span><span class="variety-cost">£0.48 cost</span><span class="variety-price">Sell from £1.85</span></button>
+                <button class="variety-option" type="button" data-variety="sugar"><span class="variety-emoji">🌸</span><span class="variety-name">Sugar sprinkle</span><span class="variety-cost">£0.25 cost</span><span class="variety-price">Sell from £1.10</span></button>
+              </div>
+            </div>
+
+            <div class="field-divider"></div>
+
+            <div class="decision-field">
+              <div class="field-head"><label for="bake-amount">How many to bake?</label><span class="field-hint" id="ingredient-hint">£0.35 ingredient cost each</span></div>
               <div class="range-line"><input id="bake-amount" name="bakeAmount" type="range" min="0" max="285" step="5" value="100"><output id="bake-output" for="bake-amount">100 <span>cookies</span></output></div>
               <div class="range-limits"><span>A small batch</span><span id="bake-cost">£35.00 ingredients</span></div>
             </div>
@@ -80,7 +93,7 @@
             <div class="field-divider"></div>
 
             <div class="decision-field">
-              <div class="field-head"><label for="cookie-price">Price per cookie</label><span class="field-hint">A neighbourhood favourite sells for £1.50</span></div>
+              <div class="field-head"><label for="cookie-price">Price per cookie</label><span class="field-hint" id="price-hint">A neighbourhood favourite sells for £1.50</span></div>
               <div class="price-input-wrap"><span>£</span><input id="cookie-price" name="cookiePrice" type="number" min="0.50" max="5.00" step="0.05" value="1.50" inputmode="decimal"><span class="price-suffix">per cookie</span></div>
               <input id="price-range" class="price-range" type="range" min="0.50" max="5" step="0.05" value="1.50" aria-label="Adjust cookie price">
               <div class="range-limits"><span>£0.50</span><span>£5.00</span></div>
@@ -153,7 +166,7 @@
     <button class="dialog-close" id="close-help" type="button" aria-label="Close">×</button>
     <span class="help-cookie">🍪</span><p class="eyebrow">YOUR LITTLE BUSINESS GUIDE</p><h2>How to play</h2>
     <p>You have <strong>30 days</strong> to grow your cookie shop. Each day, choose a batch size, set a price, and decide how much to spend on advertising.</p>
-    <ul><li><strong>Baking costs £0.35 per cookie</strong> whether it sells or not.</li><li>Advertising brings more customers, but costs come out of your till straight away.</li><li>Customers love a fair price. Charge too much and fewer will pop in.</li><li>Watch the neighbours stroll in during your daily recap—roughly one customer for every four cookies sold.</li><li>Unsold cookies are wasted at closing time, so bake to match the day's demand.</li></ul>
+    <ul><li>Choose from <strong>four cookie varieties</strong>, each with its own ingredient cost and suggested selling price.</li><li>Ingredient costs are paid for every cookie you bake, whether it sells or not.</li><li>Advertising brings more customers, but costs come out of your till straight away.</li><li>Customers love a fair price. Charge too much and fewer will pop in.</li><li>Watch the neighbours stroll in during your daily recap—roughly one customer for every four cookies sold.</li><li>Unsold cookies are wasted at closing time, so bake to match the day's demand.</li></ul>
     <p>Make it to day 30 and see how your shop did. Good luck, baker!</p>
     <button class="primary-button help-done" id="help-done" type="button">Got it, let's bake! <span aria-hidden="true">→</span></button>
   </dialog>

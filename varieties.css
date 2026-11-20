@@ -1,0 +1,10 @@
+.field-head .field-label{font-size:12px;font-weight:700}
+.cookie-varieties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.variety-option{display:grid;grid-template-columns:31px 1fr;grid-template-rows:auto auto auto;align-items:center;gap:2px 7px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left;transition:border-color .18s,background .18s,transform .18s}
+.variety-option:hover{border-color:#d9b6a7;transform:translateY(-1px)}
+.variety-option.selected{border-color:#d99b8d;background:#fff8f5;box-shadow:0 0 0 1px #d99b8d inset}
+.variety-emoji{grid-row:1/4;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#f8eee6;font-size:18px}
+.variety-name{overflow:hidden;color:var(--ink);font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.variety-cost,.variety-price{color:var(--muted);font-size:9px}
+.variety-option.selected .variety-name{color:#8b5d4f}
+@media(max-width:380px){.variety-option{grid-template-columns:25px 1fr;padding:8px 7px;gap:2px 5px}.variety-emoji{width:25px;height:25px;font-size:16px}.variety-name{font-size:9px}}

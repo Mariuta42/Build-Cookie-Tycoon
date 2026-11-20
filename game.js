@@ -3,7 +3,12 @@
 
   const STARTING_CASH = 100;
   const DAYS = 30;
-  const INGREDIENT_COST = 0.35;
+  const VARIETIES = [
+    { id: 'classic', name: 'Chocolate chip', shortName: 'Choc chip', emoji: '🍪', cost: 0.35, price: 1.5 },
+    { id: 'oatmeal', name: 'Oat & raisin', shortName: 'Oat & raisin', emoji: '🌾', cost: 0.28, price: 1.25 },
+    { id: 'double', name: 'Double chocolate', shortName: 'Double choc', emoji: '🍫', cost: 0.48, price: 1.85 },
+    { id: 'sugar', name: 'Sugar sprinkle', shortName: 'Sugar sprinkle', emoji: '🌸', cost: 0.25, price: 1.1 }
+  ];
   const AD_OPTIONS = [0, 5, 15, 30];
   const WEATHER = [
     { name: 'Sunny-side up', icon: '☀️', demand: 1.12, note: 'The sun is out and the high street is lively. Perfect cookie weather!', tip: 'Sunny days bring a few more window shoppers. Have a tempting batch ready!' },
@@ -20,6 +25,8 @@
     day: $('day-number'), progress: $('progress-fill'), cash: $('cash-value'), profit: $('profit-value'),
     sold: $('sold-value'), reputation: $('rep-value'), repNote: $('rep-note'), bake: $('bake-amount'),
     bakeOutput: $('bake-output'), bakeCost: $('bake-cost'), price: $('cookie-price'), priceRange: $('price-range'),
+    varietyButtons: [...document.querySelectorAll('.variety-option')],
+    ingredientHint: $('ingredient-hint'), priceHint: $('price-hint'),
     adBudget: $('ad-budget'), spend: $('spend-preview'), cashAfter: $('cash-after-preview'),
     button: $('bake-button'), buttonLabel: $('bake-button-label'), error: $('form-error'),
     weatherIcon: $('weather-pill').querySelector('[aria-hidden="true"]'), weatherLabel: $('weather-label'),
@@ -65,10 +72,15 @@
     return WEATHER[((day - 1) * 3 + Math.floor((day - 1) / 4) * 2) % WEATHER.length];
   }
 
-  function customerDemand(day, price, adSpend) {
+  function selectedVariety() {
+    const id = els.varietyButtons.find((button) => button.classList.contains('selected'))?.dataset.variety || 'classic';
+    return VARIETIES.find((variety) => variety.id === id) || VARIETIES[0];
+  }
+
+  function customerDemand(day, variety, price, adSpend) {
     const weather = currentWeather(day);
     const reputationLift = Math.min(state.reputation, 90) * 0.004;
-    const priceFactor = Math.max(0.28, 1.08 - Math.max(0, price - 1.2) * 0.34 - Math.max(0, 1.2 - price) * 0.08);
+    const priceFactor = Math.max(0.28, 1.08 - Math.max(0, price - variety.price) * 0.34 - Math.max(0, variety.price - price) * 0.08);
     const advertLift = adSpend === 0 ? 0 : adSpend === 5 ? 0.14 : adSpend === 15 ? 0.42 : 0.83;
     const base = (47 + day * 0.7) * weather.demand * (1 + reputationLift + advertLift) * priceFactor;
     const daySwing = [0.92, 1.08, 0.97, 1.13, 0.88, 1.04, 1.0][(day * 5 + 2) % 7];
@@ -80,22 +92,26 @@
   }
 
   function planValues() {
-    const maxBake = Math.floor(Math.max(0, state.cash - Number(els.adBudget.value)) / INGREDIENT_COST);
+    const variety = selectedVariety();
+    const maxBake = Math.floor(Math.max(0, state.cash - Number(els.adBudget.value)) / variety.cost);
     const bake = Math.min(Math.max(0, Math.round(Number(els.bake.value) || 0)), maxBake);
     const price = Math.round(Math.max(0.5, Math.min(5, Number(els.price.value) || 0.5)) * 100) / 100;
     const ads = Number(els.adBudget.value);
-    return { bake, price, ads, spend: bake * INGREDIENT_COST + ads };
+    return { bake, price, ads, variety, spend: bake * variety.cost + ads };
   }
 
   function updatePlan() {
     if (state.day > DAYS) return;
-    const maxBake = Math.floor(Math.max(0, state.cash - Number(els.adBudget.value)) / INGREDIENT_COST);
+    const variety = selectedVariety();
+    const maxBake = Math.floor(Math.max(0, state.cash - Number(els.adBudget.value)) / variety.cost);
     els.bake.max = String(maxBake);
     if (Number(els.bake.value) > maxBake) els.bake.value = String(maxBake);
     const { bake, price, ads, spend } = planValues();
     const cashAfter = state.cash - spend;
     els.bakeOutput.innerHTML = `${bake.toLocaleString('en-GB')} <span>cookies</span>`;
-    els.bakeCost.textContent = `${money(bake * INGREDIENT_COST)} ingredients`;
+    els.bakeCost.textContent = `${money(bake * variety.cost)} ingredients`;
+    els.ingredientHint.textContent = `${money(variety.cost)} ingredient cost each`;
+    els.priceHint.textContent = `Suggested price ${money(variety.price)} each`;
     els.price.value = price.toFixed(2);
     els.priceRange.value = String(price);
     setRangeFill(els.bake, 0, Math.max(1, Number(els.bake.max)), bake);
@@ -105,7 +121,7 @@
     els.error.textContent = '';
     els.button.disabled = false;
     els.buttonLabel.textContent = 'Bake today’s batch';
-    const forecast = customerDemand(state.day, price, ads);
+    const forecast = customerDemand(state.day, variety, price, ads);
     els.demandLabel.textContent = forecast < 35 ? 'A quiet little day' : forecast < 65 ? 'A steady stream' : forecast < 95 ? 'Busy on the high street' : 'A proper cookie rush';
     els.meter.style.width = `${Math.min(100, Math.max(8, forecast / 1.2))}%`;
   }
@@ -118,7 +134,7 @@
       return;
     }
     els.history.innerHTML = [...state.history].reverse().map((day) => `
-      <div class="history-row"><div><div class="history-day">Day ${day.day} · ${day.sold} cookies sold</div><div class="history-info">${money(day.revenue)} in sales</div></div>
+      <div class="history-row"><div><div class="history-day">Day ${day.day} · ${day.sold} ${day.varietyShortName || 'cookies'} sold</div><div class="history-info">${money(day.revenue)} in sales</div></div>
       <span class="history-profit ${day.profit < 0 ? 'negative' : ''}">${signedMoney(day.profit)}</span></div>`).join('');
   }
 
@@ -199,7 +215,8 @@
     els.resultEyebrow.textContent = `DAY ${day.day} RECAP`;
     els.resultHeading.textContent = day.profit >= 25 ? 'What a lovely day!' : day.profit > 0 ? 'A sweet little success.' : day.profit === 0 ? 'A quiet day at the shop.' : 'Tomorrow is a fresh start.';
     els.resultBadge.textContent = day.profit >= 25 ? 'Baking up a storm' : day.profit > 0 ? 'In the black' : day.profit === 0 ? 'Break even' : 'Finding your feet';
-    els.resultMessage.textContent = day.sold < day.baked ? `${day.baked - day.sold} cookies stayed on the tray. Try matching tomorrow’s batch to the neighbourhood’s appetite.` : day.sold === 0 ? 'It was a quiet one, but there’s always another day (and another tray) tomorrow.' : 'You sold every last cookie. Word of your lovely little shop is getting around!';
+    const varietyNote = `Your ${day.varietyEmoji || '🍪'} ${day.varietyName || 'cookie'} batch brought in ${day.sold} sales. `;
+    els.resultMessage.textContent = varietyNote + (day.sold < day.baked ? `${day.baked - day.sold} cookies stayed on the tray. Try matching tomorrow’s batch to the neighbourhood’s appetite.` : day.sold === 0 ? 'It was a quiet one, but there’s always another day (and another tray) tomorrow.' : 'You sold every last cookie. Word of your lovely little shop is getting around!');
     els.resultSold.textContent = `${day.sold} of ${day.baked}`;
     els.resultRevenue.textContent = money(day.revenue);
     els.resultExpenses.textContent = money(day.expenses);
@@ -242,18 +259,18 @@
   function submitPlan(event) {
     event.preventDefault();
     if (state.day > DAYS) return;
-    const { bake, price, ads, spend } = planValues();
+    const { bake, price, ads, variety, spend } = planValues();
     if (spend > state.cash + 0.001) {
       els.error.textContent = 'That plan is a little over budget. Adjust your batch or advertising and try again.';
       return;
     }
     els.error.textContent = '';
-    const demand = customerDemand(state.day, price, ads);
+    const demand = customerDemand(state.day, variety, price, ads);
     const sold = Math.min(bake, demand);
     const revenue = Math.round(sold * price * 100) / 100;
     const expenses = Math.round(spend * 100) / 100;
     const profit = Math.round((revenue - expenses) * 100) / 100;
-    const day = { day: state.day, baked: bake, sold, price, ads, revenue, expenses, profit, cashAfter: Math.round((state.cash + profit) * 100) / 100, demand };
+    const day = { day: state.day, baked: bake, sold, price, ads, varietyId: variety.id, varietyName: variety.name, varietyShortName: variety.shortName, varietyEmoji: variety.emoji, unitCost: variety.cost, revenue, expenses, profit, cashAfter: Math.round((state.cash + profit) * 100) / 100, demand };
     state.cash = Math.max(0, day.cashAfter);
     state.totalProfit = Math.round((state.totalProfit + profit) * 100) / 100;
     state.totalSold += sold;
@@ -261,7 +278,7 @@
     state.reputation = Math.min(100, Math.max(0, state.reputation + (sold >= demand * 0.75 ? 2 : 0) + (sold === bake && bake > 0 ? 1 : 0) - (sold < bake * 0.45 ? 1 : 0)) * satisfaction);
     state.history.push(day);
     state.day += 1;
-    state.lastPlan = { bake, price, ads };
+    state.lastPlan = { bake, price, ads, varietyId: variety.id };
     if (day.day === DAYS) latestDay = day;
     saveState();
     render();
@@ -277,6 +294,7 @@
     els.results.dataset.finalShown = 'false';
     els.bake.value = '100';
     els.price.value = '1.50';
+    els.varietyButtons.forEach((button) => button.classList.toggle('selected', button.dataset.variety === 'classic'));
     els.adBudget.value = '5';
     els.form.hidden = false;
     $('dismiss-results').innerHTML = 'Lovely, on to tomorrow <span aria-hidden="true">→</span>';
@@ -294,6 +312,13 @@
   }
 
   els.bake.addEventListener('input', updatePlan);
+  els.varietyButtons.forEach((button) => button.addEventListener('click', () => {
+    const variety = VARIETIES.find((option) => option.id === button.dataset.variety);
+    if (!variety) return;
+    els.varietyButtons.forEach((option) => option.classList.toggle('selected', option === button));
+    els.price.value = variety.price.toFixed(2);
+    updatePlan();
+  }));
   els.price.addEventListener('input', () => {
     const value = Math.round(Math.max(0.5, Math.min(5, Number(els.price.value) || 0.5)) * 100) / 100;
     els.price.value = value.toFixed(2);
@@ -311,7 +336,9 @@
 
   if (state.lastPlan && state.day <= DAYS) {
     els.bake.value = String(state.lastPlan.bake);
-    els.price.value = Number(state.lastPlan.price).toFixed(2);
+    const savedVariety = state.lastPlan.varietyId || 'classic';
+    els.varietyButtons.forEach((button) => button.classList.toggle('selected', button.dataset.variety === savedVariety));
+    els.price.value = Number(state.lastPlan.price ?? (VARIETIES.find((variety) => variety.id === savedVariety) || VARIETIES[0]).price).toFixed(2);
     els.adBudget.value = String(state.lastPlan.ads);
   }
   render();
